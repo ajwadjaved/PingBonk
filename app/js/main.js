@@ -168,6 +168,7 @@ function cards(bump = -1) {
   const el = $('#cards'), g = game; if (!g) return;
   const list = mode.multi ? [['Returned', g.got], ['Lives', Math.max(0, g.lives)]] : mode.practice ? [['Returned', g.returned], ['Balls left', Math.max(0, mode.practice - g.balls)], ['In a row', g.streak]] : [['You', g.score[0], g.server === 0], [g.foe.name, g.score[1], g.server === 1]];
   el.replaceChildren(...list.map(([n, v, s], i) => { const d = document.createElement('div'); d.className = 'flip' + (s ? ' serve' : '') + (i === bump ? ' bump' : ''); const b = document.createElement('strong'); b.textContent = v; d.append(b, n); return d; }));
+  if (g.fx) { const f = document.createElement('div'); f.className = 'fx'; f.textContent = g.fx.name; el.append(f); }
 }
 let sayT = 0;
 function say(big, small = '', ms = 1200) {
@@ -238,7 +239,7 @@ $('#multi').onclick = () => start({ multi: true });
 const ABOUT = {
   real: 'Real racket: the ball goes the way you swing, and it can hit the net or fly off the table. ',
   tactician: 'Tactician aims away from your paddle and wrong-foots you. ', spinner: 'Spinner bends, kicks and floats the ball. ', learner: 'Learner aims where you miss most, and pushes harder when you lead. ',
-  shrink: 'Your racket shrinks with every return.', wind: 'A new gust every point.',
+  shrink: 'Your racket shrinks with every return.', wind: 'A new gust every point.', random: 'A surprise every point: tiny or giant racket, turbo or moon ball, gusts, ghost or decoy balls.',
 };
 function about() { $('#about').textContent = [keep.shots, keep.brain, keep.twist].map(k => ABOUT[k] || '').join(''); }
 for (const k of ['shots', 'brain', 'twist']) { $('#' + k).value = keep[k]; $('#' + k).onchange = e => { keep[k] = e.target.value; save(); about(); bests(); e.target.blur(); }; }

@@ -28,10 +28,17 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 export function dice(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+// Randomiser: one surprise at a time. size: your racket, pace: seconds per flight, wind: gusts.
+export const SURPRISES = [
+  { id: 'tiny', name: 'Tiny racket', size: 0.6 }, { id: 'giant', name: 'Giant racket', size: 1.6 },
+  { id: 'turbo', name: 'Turbo ball', pace: 0.75 }, { id: 'moon', name: 'Moon ball', pace: 1.45 },
+  { id: 'wind', name: 'Gusty', wind: true }, { id: 'ghost', name: 'Ghost ball', solo: true }, { id: 'decoys', name: 'Decoy balls', solo: true },
+];
+
 export class Game {
   constructor({ rival = 'dot', practice = 0, level = 'beginner', control = 'head', real = false, brain = 'classic', twist = 'none', seed = Date.now(), tell = () => {} }) {
     this.foe = practice ? { ...RIVALS.dot, speed: 9, reach: 9, slip: 0, react: 0.05, spread: 0.7, slow: 1.5, fast: 1.05 } : RIVALS[rival];
-    this.practice = practice; this.level = LEVELS[level]; this.control = control; this.real = real; this.brain = practice ? 'classic' : brain; this.twist = practice ? 'none' : twist; this.shrink = 1; this.wind = 0;
+    this.practice = practice; this.level = LEVELS[level]; this.control = control; this.real = real; this.brain = practice ? 'classic' : brain; this.twist = practice ? 'none' : twist; this.shrink = 1; this.wind = 0; this.fx = null; this.pace = 1;
     this.zones = [0, 1, 2].map(() => ({ seen: 0, missed: 0 })); this.favourite = 0; this.tell = tell;
     this.rnd = dice(seed);
     this.score = [0, 0]; this.balls = 0; this.returned = 0; this.streak = 0; this.best = 0; this.rally = 0;
@@ -62,13 +69,29 @@ export class Game {
     const close = this.score[0] >= 6 && this.score[1] >= 6;
     this.server = this.practice ? 1 : (close ? total : total >> 1) % 2;
     this.set('serve', this.server ? 0.9 : 1.3);
-    this.shrink = 1;
-    if (this.twist === 'wind') { this.wind = (this.rnd() < 0.5 ? -1 : 1) * (0.12 + this.rnd() * 0.16); this.tell('wind', { wind: this.wind }); }
+    this.shrink = 1; this.wind = 0;
+    if (this.twist === 'random') this.surprise();
+    if (this.twist === 'wind') this.gust();
     this.tell('serve', { you: !this.server });
+  }
+
+  gust() { this.wind = (this.rnd() < 0.5 ? -1 : 1) * (0.12 + this.rnd() * 0.16); this.tell('wind', { wind: this.wind }); }
+  // A new one each time, never the same twice running.
+  surprise(list = SURPRISES) {
+    const left = list.filter(s => s !== this.fx), s = left[Math.floor(this.rnd() * left.length)];
+    this.fx = s; this.shrink = s.size || 1; this.pace = s.pace || 1; this.wind = 0; this.extra = [];
+    if (s.wind) this.gust();
+  }
+  // Two false balls that drift apart from the real one and vanish as it arrives.
+  decoys() {
+    if (this.fx?.id !== 'decoys') return;
+    const f = this.fly, b = this.ball, u = f ? clamp(f.t / f.T, 0, 1) : 1, off = Math.sin(u * Math.PI) * 0.42;
+    this.extra = this.state === 'toYou' && u < 0.82 ? [-1, 1].map(k => ({ x: b.x + k * off, y: b.y, z: b.z })) : [];
   }
 
   // Works out a whole flight at once: over the net, one bounce, arriving at a known place and time.
   launch(from, dir, aimX, total, endY, curve = 0, kick = 0) {
+    total *= this.pace;
     const endZ = dir > 0 ? YOU_Z : OPP_Z, bounceZ = dir * 0.86;
     const vz = (endZ - from.z) / total, t1 = (bounceZ - from.z) / vz, t2 = (total - t1) / (1 + kick), T = t1 + t2, tn = (0 - from.z) / vz;
     let g = 5, vy;
@@ -90,7 +113,7 @@ export class Game {
     const clear = 0.095 + vy_ * 0.06 - s.push * 0.035;          // how far over the net: swing up to lift, down to drive
     const speed = clamp(Math.hypot(vx, vy_) / 4 + s.push * 0.6, 0, 1);
     const kick = clamp(vy_ * 0.14, -0.3, 0.35), curve = clamp(-vx * 0.07, -0.2, 0.2) + this.wind;
-    const t1 = lerp(0.95, 0.56, speed), bz = -depth, vz = (bz - from.z) / t1, T = t1 + (OPP_Z - bz) / (vz * (1 + kick)), tn = -from.z / vz;
+    const t1 = lerp(0.95, 0.56, speed) * this.pace, bz = -depth, vz = (bz - from.z) / t1, T = t1 + (OPP_Z - bz) / (vz * (1 + kick)), tn = -from.z / vz;
     const drop = BALL_R - from.y, H = TABLE.net + BALL_R + clear;
     const g = Math.max(1, 2 * (H - from.y - drop * tn / t1) / (tn * (t1 - tn)));
     const vy = drop / t1 + g * t1 / 2, atNet = from.y + vy * tn - g * tn * tn / 2;
@@ -126,6 +149,9 @@ export class Game {
 
   // want: where the player is pointing, in metres. aim: how far they have moved since the hit, or a spot to send the ball.
   step(dt, want, aim) {
+    this.advance(dt, want, aim); this.decoys();
+  }
+  advance(dt, want, aim) {
     this.movePaddle(dt, want);
     // About to miss? Give a beginner a moment longer.
     this.slowed = 1;
@@ -326,6 +352,7 @@ export class Game {
 export class Multi extends Game {
   constructor(o) {
     super({ ...o, rival: 'dot', practice: 0, brain: 'classic', twist: 'none' });
+    this.random = o.twist === 'random'; this.nextFx = 4;
     this.multi = true; this.lives = 3; this.got = 0; this.coming = []; this.going = []; this.extra = []; this.next_ = 0.6; this.lastX = 0;
     this.set('toYou'); this.fly = null; this.spawn(); this.next_ = 1.6;
   }
@@ -349,6 +376,8 @@ export class Multi extends Game {
   step(dt, want) {
     if (this.state === 'over') return;
     this.slowed = 1; this.time += dt;
+    // In Multiball the surprise changes every six returns.
+    if (this.random && this.got >= this.nextFx) { this.nextFx += 6; this.surprise(SURPRISES.filter(s => !s.solo)); this.tell('serve', {}); }
     this.next_ -= dt;
     if (this.next_ <= 0) { this.spawn(); this.next_ = Math.max(0.3, 1.6 - this.got * 0.03) * this.level.pace; }
     const was = this.fly; this.lead(); if (was !== this.fly) this.fromX = null;

@@ -197,7 +197,8 @@ export class Court {
       const p = game.paddle; this.punch = (this.punch || 0) * Math.exp(-dt * 12);
       this.you.position.set(p.x, p.y, p.z - this.punch * 0.12);
       // The easier levels hit from further out, so the paddle is drawn as big as it really is.
-      this.you.scale.setScalar(Math.min(1.3, game.help.r / 0.2));
+      this.you.scale.setScalar(Math.min(game.fx?.size > 1 ? 1.8 : 1.3, game.help.r / 0.2));
+      if (game.fx?.id === 'ghost' && f && f.t > f.T * 0.28 && f.t < f.T * 0.62) this.ball.visible = this.dot.visible = false;
       const on = p.z < TABLE.hz && Math.abs(p.x) < TABLE.hx; this.under.position.set(p.x, on ? 0.0035 : -0.756, p.z);
       this.you.rotation.set(-0.12 - this.punch * 0.5, THREE.MathUtils.clamp(p.vx * 0.12, -0.5, 0.5), THREE.MathUtils.clamp(-p.vx * 0.13 - p.x * 0.18, -0.6, 0.6));
     }

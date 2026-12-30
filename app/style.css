@@ -84,3 +84,4 @@ legend, .label { font: 650 14px/1.35 Anybody, sans-serif; letter-spacing: 0; pad
 #setup { overflow: auto; }
 @media (max-height: 460px) { #bigface { display: none; } }
 #keys { white-space: pre-line; text-align: right; line-height: 1.5; }
+.fx { background: var(--red); color: #fff; border-radius: 8px; padding: 8px 14px; font-weight: 800; white-space: nowrap; }
