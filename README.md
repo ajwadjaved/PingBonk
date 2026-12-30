@@ -2,6 +2,8 @@
 
 Table tennis you play with your face. Point your nose at where the ball will land and the paddle gets there. The webcam does the rest, on your own machine.
 
+**[Play it in your browser](https://ajwadjaved.github.io/PingBonk/)**
+
 ![A rally against Dot](screenshots/rally.png)
 
 ## What's in it

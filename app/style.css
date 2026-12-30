@@ -13,28 +13,37 @@ button.big { background: var(--red); color: #fff; font-size: 21px; } button.big:
 :focus-visible, label:has(:focus-visible) { outline: 3px solid var(--ochre); outline-offset: 3px; }
 .screen { position: fixed; inset: 0; }
 
-#title { padding: clamp(24px, 5vh, 56px) clamp(28px, 5vw, 76px); display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: clamp(12px, 2.2vh, 20px); background: linear-gradient(90deg, #0c1733f2 0 30%, #0c173300 62%); overflow: auto; }
-#title > * { width: min(430px, 100%); }
-#title h1 { width: auto; line-height: 1.12; font-size: clamp(40px, min(5.6vw, 10.5vh), 96px); }
-.lede { font-size: 19px; }
-fieldset { border: 0; padding: 0; display: flex; gap: 6px; }
-legend, #gainbox { font-size: 15px; font-weight: 650; padding: 0; margin-bottom: 6px; }
-fieldset label { flex: 1; border-radius: 10px; background: #fff1d61f; padding: 10px 14px; cursor: pointer; }
-fieldset label b { display: block; font-weight: 750; }
-fieldset label span { display: block; font-size: 14px; min-height: 1.35em; }
-fieldset input { position: absolute; opacity: 0; }
-fieldset label:hover { background: #fff1d633; }
-fieldset label:has(:checked) { background: var(--cream); color: var(--navy); }
-#rivals { display: flex; gap: 6px; } #rivals button { flex: 1; text-align: left; padding: 11px 14px; white-space: nowrap; }
-#rivals b { display: block; font-weight: 800; } #rivals span { font-size: 14px; font-weight: 550; }
-.row { display: flex; gap: 18px; align-items: flex-start; } .row fieldset { flex: 1.9; } .row fieldset label { padding: 8px 6px; font-size: 15px; text-align: center; }
-#gainbox { flex: 1; } #gain { width: 100%; margin-top: 9px; accent-color: var(--red); display: block; }
-#solo, #modes { display: flex; gap: 6px; } #solo button { flex: 1; }
-#modes label { flex: 1; font-size: 15px; font-weight: 650; } #modes select { display: block; width: 100%; margin-top: 6px; padding: 8px; border: 0; border-radius: 10px; background: var(--cream); color: var(--navy); font: inherit; }
-#about { font-size: 13px; line-height: 1.35; margin: -4px 0; }
+#title { padding: clamp(20px, 4vh, 48px) clamp(24px, 5vw, 76px); display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: clamp(14px, 2.6vh, 26px); background: linear-gradient(90deg, #0c1733f5 0 32%, #0c173300 62%); overflow: auto; }
+#title > * { width: min(400px, 100%); flex-shrink: 0; }
+#title h1 { width: auto; line-height: 1.05; font-size: clamp(38px, min(5.6vw, 9.5vh), 88px); }
+.lede { font-size: 17px; margin-top: -10px; opacity: .8; }
+fieldset { border: 0; padding: 0; }
+legend, .label { font: 650 14px/1.35 Anybody, sans-serif; letter-spacing: 0; padding: 0; margin-bottom: 7px; opacity: .75; }
+.seg { display: flex; flex-wrap: wrap; column-gap: 2px; }
+.seg legend { float: left; width: 100%; }
+.seg label { flex: 1; background: #fff1d617; padding: 9px 6px; text-align: center; cursor: pointer; font-size: 15px; }
+.seg label:first-of-type { border-radius: 10px 0 0 10px; } .seg label:last-of-type { border-radius: 0 10px 10px 0; }
+.seg label b { display: block; font-weight: 750; }
+.seg label span { display: block; font-size: 12px; } .seg label span:empty { display: none; }
+.seg input { position: absolute; opacity: 0; }
+.seg label:hover { background: #fff1d633; }
+.seg label:has(:checked) { background: var(--cream); color: var(--navy); }
+#rivals { display: flex; gap: 8px; }
+#rivals button { flex: 1; padding: 14px 6px; background: var(--red); color: #fff; white-space: nowrap; }
+#rivals button:hover { background: #ff5a42; }
+#rivals b { display: block; font-weight: 850; font-size: 19px; } #rivals span { font-size: 13px; font-weight: 550; opacity: .85; }
+#solo { display: flex; gap: 8px; margin-top: -8px; }
+#solo button { flex: 1; padding: 9px; font-size: 15px; background: none; color: var(--cream); box-shadow: inset 0 0 0 2px #fff1d63d; }
+#solo button:hover { background: #fff1d61f; }
+#more summary { cursor: pointer; font-size: 14px; font-weight: 650; opacity: .75; width: max-content; }
+#more summary:hover { opacity: 1; }
+#modes { display: grid; gap: 8px; margin-top: 12px; }
+#modes label { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; font-size: 14px; font-weight: 650; }
+#modes select { width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: var(--cream); color: var(--navy); font: inherit; }
+#gain { width: 100%; accent-color: var(--red); display: block; }
+#about { font-size: 13px; line-height: 1.4; margin-top: 10px; opacity: .8; }
 #about:empty { display: none; }
-#title > * { flex-shrink: 0; }
-.ends { display: flex; justify-content: space-between; font-size: 13px; } .ends i { font-style: normal; }
+.ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; } .ends i { font-style: normal; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #cards { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; }
@@ -69,7 +78,7 @@ fieldset label:has(:checked) { background: var(--cream); color: var(--navy); }
 .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .duel div { background: #14244a17; border-radius: 10px; padding: 14px 16px; } .duel div.now { background: var(--ochre); }
 .duel strong { display: block; font-size: 52px; line-height: 1; font-weight: 900; font-stretch: 115%; } .duel strong small { font-size: 22px; font-weight: 700; }
-@media (max-height: 880px) { .lede { display: none; } #title { gap: 9px; padding-top: 18px; padding-bottom: 14px; } #title h1 { font-size: clamp(34px, 6.4vh, 60px); } fieldset label, #rivals button { padding-top: 6px; padding-bottom: 6px; } button.big { padding-top: 9px; padding-bottom: 9px; } }
+@media (max-height: 780px) { .lede { display: none; } #title { gap: 12px; } #title h1 { font-size: clamp(32px, 7vh, 56px); } .seg label { padding-top: 6px; padding-bottom: 6px; } #rivals button { padding-top: 8px; padding-bottom: 8px; } }
 @media (max-height: 640px) { .lede { display: none; } #title { justify-content: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .flip.bump strong { animation: none; } }
 #setup { overflow: auto; }

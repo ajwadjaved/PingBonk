@@ -192,7 +192,7 @@ function finish(d) {
     play.cheer(g.returned / 20); court.hop(g.returned / 20);
     if (c !== 'mouse') { const o = keep.best[slot(c)]; if (!o || g.returned > o.got || g.returned === o.got && g.best > o.run) keep.best[slot(c)] = { got: g.returned, run: g.best }; save(); }
     const other = c === 'head' ? 'eyes' : 'head', D = document.createElement('div'); D.className = 'duel';
-    for (const k of ['head', 'eyes']) { const v = k === c ? { got: g.returned, run: g.best } : keep.best[slot(k)], e = document.createElement('div'); if (k === c) e.className = 'now'; const n = document.createElement('strong'), sm = document.createElement('small'); n.textContent = v ? v.got : '–'; sm.textContent = v ? ' of 20' : ''; n.append(sm); e.append(NAME[k], n, v ? `${v.run} in a row` : 'Not tried yet'); D.append(e); }
+    for (const k of ['head', 'eyes']) { const v = k === c ? { got: g.returned, run: g.best } : keep.best[slot(k)], e = document.createElement('div'); if (k === c) e.className = 'now'; const n = document.createElement('strong'), sm = document.createElement('small'); n.textContent = v ? v.got : '–'; sm.textContent = v ? ' of 20' : ''; n.append(sm); e.append(NAME[k], n, v ? `${v.run} in a row` : ''); D.append(e); }
     sheet(`${g.returned} of 20`, '', [[`Try it with ${NAME[other].toLowerCase()}`, () => { setControl(other); start(again); }, 'big'], ['Again', () => start(again)], ['Back', home]], D);
   } else {
     if (d.won) { play.cheer(1); court.hop(1.6); court.mood = 'sad'; } else { play.aww(); court.mood = 'glad'; }
@@ -244,7 +244,7 @@ function about() { $('#about').textContent = [keep.shots, keep.brain, keep.twist
 for (const k of ['shots', 'brain', 'twist']) { $('#' + k).value = keep[k]; $('#' + k).onchange = e => { keep[k] = e.target.value; save(); about(); bests(); e.target.blur(); }; }
 about();
 for (const b of document.querySelectorAll('[data-rival]')) { b.onclick = () => start({ rival: b.dataset.rival }); b.onpointerenter = b.onfocus = () => court.dress(b.dataset.rival); }
-function bests() { for (const s of document.querySelectorAll('[data-best]')) { const b = keep.best[slot(s.dataset.best)]; s.textContent = b ? `Best ${b.got} of 20` : 'Not tried yet'; } }
+function bests() { for (const s of document.querySelectorAll('[data-best]')) { const b = keep.best[slot(s.dataset.best)]; s.textContent = b ? `Best ${b.got} of 20` : ''; } }
 setControl(keep.control); bests();
 
 // ---------- Your face as dots, so you can see it is tracking ----------
