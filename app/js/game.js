@@ -37,7 +37,9 @@ export const SURPRISES = [
 
 export class Game {
   constructor({ rival = 'dot', practice = 0, level = 'beginner', control = 'head', real = false, brain = 'classic', twist = 'none', seed = Date.now(), tell = () => {} }) {
-    this.foe = practice ? { ...RIVALS.dot, speed: 9, reach: 9, slip: 0, react: 0.05, spread: 0.7, slow: 1.5, fast: 1.05 } : RIVALS[rival];
+    // In Game mode the opponent never misses, but still sets how fast and wide the balls come.
+    const them = RIVALS[rival], dot = RIVALS.dot;
+    this.foe = practice ? { ...them, speed: 9, reach: 9, slip: 0, react: 0.05, spread: 0.7 + (them.spread - dot.spread) * 0.4, slow: 1.5 * them.slow / dot.slow, fast: 1.05 * them.fast / dot.fast } : them;
     this.practice = practice; this.level = LEVELS[level]; this.control = control; this.real = real; this.brain = practice ? 'classic' : brain; this.twist = practice ? 'none' : twist; this.shrink = 1; this.wind = 0; this.fx = null; this.pace = 1;
     this.zones = [0, 1, 2].map(() => ({ seen: 0, missed: 0 })); this.favourite = 0; this.tell = tell;
     this.rnd = dice(seed);
@@ -351,13 +353,14 @@ export class Game {
 // Ball after ball, faster and faster. No rival to beat: three misses and it is over.
 export class Multi extends Game {
   constructor(o) {
-    super({ ...o, rival: 'dot', practice: 0, brain: 'classic', twist: 'none' });
+    super({ ...o, practice: 0, brain: 'classic', twist: 'none' });
+    this.quick = this.foe.slow / RIVALS.dot.slow;      // a quicker opponent sends balls faster and closer together
     this.random = o.twist === 'random'; this.nextFx = 4;
     this.multi = true; this.lives = 3; this.got = 0; this.coming = []; this.going = []; this.extra = []; this.next_ = 0.6; this.lastX = 0;
     this.set('toYou'); this.fly = null; this.spawn(); this.next_ = 1.6;
   }
   spawn() {
-    const r = this.rnd, total = Math.max(0.8, 1.8 - this.got * 0.016) * this.level.pace;
+    const r = this.rnd, total = Math.max(0.8, 1.8 - this.got * 0.016) * this.level.pace * this.quick;
     this.lastX = clamp(this.lastX + (r() - 0.5) * Math.min(1.7, 0.9 + this.got * 0.015), -0.7, 0.7);
     this.ball = {}; this.launch({ x: this.lastX * 0.4, y: 0.3, z: OPP_Z }, 1, this.lastX, total, 0.16 + r() * 0.22);
     this.coming.push({ ball: this.ball, fly: this.fly });
@@ -379,7 +382,7 @@ export class Multi extends Game {
     // In Multiball the surprise changes every six returns.
     if (this.random && this.got >= this.nextFx) { this.nextFx += 6; this.surprise(SURPRISES.filter(s => !s.solo)); this.tell('serve', {}); }
     this.next_ -= dt;
-    if (this.next_ <= 0) { this.spawn(); this.next_ = Math.max(0.3, 1.6 - this.got * 0.03) * this.level.pace; }
+    if (this.next_ <= 0) { this.spawn(); this.next_ = Math.max(0.3, 1.6 - this.got * 0.03) * this.level.pace * this.quick; }
     const was = this.fly; this.lead(); if (was !== this.fly) this.fromX = null;
     this.movePaddle(dt, want);
     const p = this.paddle, h = this.help;
