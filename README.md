@@ -9,11 +9,13 @@ Table tennis you play with your face. Point your nose at where the ball will lan
 ## What's in it
 
 - **Three ways to steer:** head, eyes (nine-dot calibration, about 15 seconds) or mouse
-- **Three rivals:** Dot, Boing and The Neck, first to 7
+- **Three rivals:** Dot, Boing and The Bonk, first to 7
 - **Four levels,** from Beginner (slow ball, bigger paddle, slow motion on a near miss) to Insane
 - **Real racket shots:** swing sideways to curve, up for topspin, down for backspin
 - **Rival tactics:** one aims away from you, one spins, one learns where you miss
-- **Multiball, wind, a shrinking racket** and a 20-ball test to compare head and eyes fairly
+- **Game,** 20 balls to compare head and eyes fairly, and **Marathon,** where the balls keep coming
+- **Randomise ???,** a switch for surprises such as a giant racket or a ghost ball
+- **Applause** from the crowd after every point
 - **Lean in** to smash
 
 ![Title screen](screenshots/title.png)

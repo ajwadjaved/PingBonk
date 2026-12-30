@@ -7,7 +7,8 @@ import { play, wake, mute, muted } from './sound.js';
 
 const $ = s => document.querySelector(s);
 const saved = (() => { try { return JSON.parse(localStorage.pingbonk) || {}; } catch { return {}; } })();
-const keep = { control: 'head', level: 'beginner', shots: 'assisted', brain: 'classic', twist: 'none', bestMulti: 0, gain: 1, best: {}, ...saved };
+const keep = { control: 'head', level: 'beginner', shots: 'assisted', brain: 'classic', twist: 'none', pick: 'dot', bestMulti: 0, gain: 1, best: {}, ...saved };
+if (keep.twist !== 'random') keep.twist = 'none';      // older saves may hold a twist that is no longer offered
 const save = () => { localStorage.pingbonk = JSON.stringify(keep); };
 // Real-racket scores are kept apart from assisted ones.
 const slot = c => keep.shots === 'real' ? c + '_real' : c;
@@ -121,7 +122,7 @@ function setControl(c) { keep.control = c; save(); const r = $(`[name=control][v
 
 async function start(m) {
   if (busy) return; busy = true; wake();
-  mode = m; endGame();
+  mode = m; choose(m.multi ? 'multi' : m.practice ? 'practice' : m.rival); endGame();
   try { if (!await ready(keep.control)) { busy = false; return; } }
   catch (e) { busy = false; blocked(e, () => start(m)); return; }
   busy = false;
@@ -130,7 +131,7 @@ async function start(m) {
   game = m.multi ? new Multi(o) : new Game(o);
   game.clock += 1.4;
   onCourt(); cards();
-  say(m.multi ? 'Multiball' : m.practice ? '20 balls' : RIVALS[m.rival].name, m.multi ? 'Keep them all going. Three misses and it is over.' : keep.shots === 'real' ? 'Swing through the ball: sideways aims it, upwards lifts and spins it.' : keep.control === 'eyes' ? 'Look at the ring to hit. Lean in as you hit for a smash.' : keep.control === 'head' ? 'Point your nose at the ring. Lean in as you hit for a smash.' : 'Move to the ring. Hold the left button to go forward, the right to go back.', 2600);
+  say(m.multi ? 'Marathon' : m.practice ? 'Game: 20 balls' : RIVALS[m.rival].name, m.multi ? 'Keep them all going. Three misses and it is over.' : keep.shots === 'real' ? 'Swing through the ball: sideways aims it, upwards lifts and spins it.' : keep.control === 'eyes' ? 'Look at the ring to hit. Lean in as you hit for a smash.' : keep.control === 'head' ? 'Point your nose at the ring. Lean in as you hit for a smash.' : 'Move to the ring. Hold the left button to go forward, the right to go back.', 2600);
 }
 function onCourt() {
   $('#title').hidden = $('#setup').hidden = $('#panel').hidden = true; $('#hud').hidden = false; document.body.classList.add('playing');
@@ -157,7 +158,7 @@ function hear(t, d) {
   if (t === 'wind') say(d.wind > 0 ? 'Wind →' : '← Wind', '', 900);
   if (t === 'winner') { play.cheer(0.7); court.hop(1); court.mood = 'sad'; court.burst(game.ball.x, game.ball.y, -1.5, 40, 1); }
   if (t === 'point') {
-    cards(d.you ? 0 : 1); if (!d.you) play.aww();
+    cards(d.you ? 0 : 1); play.clap(); court.hop(0.35);
     if (!game.over) say(d.you ? 'Your point' : `${game.foe.name} scores`, Math.max(...d.score) >= 6 && Math.abs(d.score[0] - d.score[1]) >= 1 ? 'Match point' : '', 1100);
   }
   if (t === 'serve') { cards(); court.mood = ''; }
@@ -197,7 +198,7 @@ function finish(d) {
     sheet(`${g.returned} of 20`, '', [[`Try it with ${NAME[other].toLowerCase()}`, () => { setControl(other); start(again); }, 'big'], ['Again', () => start(again)], ['Back', home]], D);
   } else {
     if (d.won) { play.cheer(1); court.hop(1.6); court.mood = 'sad'; } else { play.aww(); court.mood = 'glad'; }
-    const next = { dot: 'boing', boing: 'neck' }[mode.rival];
+    const next = { dot: 'boing', boing: 'bonk' }[mode.rival];
     sheet(d.won ? 'You win' : `${g.foe.name} wins`, `${g.score[0]} to ${g.score[1]}`, [d.won && next ? [`Play ${RIVALS[next].name}`, () => start({ rival: next }), 'big'] : ['Rematch', () => start(again), 'big'], ...(d.won && next ? [['Rematch', () => start(again)]] : []), ['Back', home]]);
   }
 }
@@ -234,17 +235,27 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 for (const r of document.querySelectorAll('[name=control]')) r.onchange = () => setControl(r.value);
 for (const r of document.querySelectorAll('[name=level]')) { r.checked = r.value === keep.level; r.onchange = () => { keep.level = r.value; save(); }; }
 $('#gain').value = keep.gain; $('#gain').oninput = e => { keep.gain = head.gain = leaning.gain = +e.target.value; save(); };
-$('#practice').onclick = () => start({ practice: 20 });
-$('#multi').onclick = () => start({ multi: true });
 const ABOUT = {
   real: 'Real racket: the ball goes the way you swing, and it can hit the net or fly off the table. ',
   tactician: 'Tactician aims away from your paddle and wrong-foots you. ', spinner: 'Spinner bends, kicks and floats the ball. ', learner: 'Learner aims where you miss most, and pushes harder when you lead. ',
-  shrink: 'Your racket shrinks with every return.', wind: 'A new gust every point.', random: 'A surprise every point: tiny or giant racket, turbo or moon ball, gusts, ghost or decoy balls.',
+  random: 'A surprise every point: tiny or giant racket, turbo or moon ball, gusts, ghost or decoy balls.',
 };
 function about() { $('#about').textContent = [keep.shots, keep.brain, keep.twist].map(k => ABOUT[k] || '').join(''); }
-for (const k of ['shots', 'brain', 'twist']) { $('#' + k).value = keep[k]; $('#' + k).onchange = e => { keep[k] = e.target.value; save(); about(); bests(); e.target.blur(); }; }
+for (const k of ['shots', 'brain']) { $('#' + k).value = keep[k]; $('#' + k).onchange = e => { keep[k] = e.target.value; save(); about(); bests(); e.target.blur(); }; }
+$('#random').checked = keep.twist === 'random';
+$('#random').onchange = e => { keep.twist = e.target.checked ? 'random' : 'none'; save(); about(); };
 about();
-for (const b of document.querySelectorAll('[data-rival]')) { b.onclick = () => start({ rival: b.dataset.rival }); b.onpointerenter = b.onfocus = () => court.dress(b.dataset.rival); }
+// Picking only selects. Start begins the chosen one.
+function choose(p) {
+  keep.pick = p; save();
+  for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === p);
+}
+for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => { wake(); play.tick(); choose(b.dataset.pick); };
+// Hovering a rival previews them, then the court goes back to the chosen one.
+const dressed = () => court.dress(RIVALS[keep.pick] ? keep.pick : 'dot');
+for (const b of document.querySelectorAll('[data-rival]')) { b.onpointerenter = b.onfocus = () => court.dress(b.dataset.rival); b.onpointerleave = b.onblur = dressed; }
+$('#start').onclick = () => start(keep.pick === 'multi' ? { multi: true } : keep.pick === 'practice' ? { practice: 20 } : { rival: keep.pick });
+choose(keep.pick); dressed();
 function bests() { for (const s of document.querySelectorAll('[data-best]')) { const b = keep.best[slot(s.dataset.best)]; s.textContent = b ? `Best ${b.got} of 20` : ''; } }
 setControl(keep.control); bests();
 

@@ -7,7 +7,7 @@ const mat = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color, roug
 const FOES = {
   dot:   { skin: 0xf7b7a3, band: 0xfff1d6, shirt: 0x2f9e78, neck: 0.10, r: 0.19, hair: 0x5b2a1e, style: 'bun' },
   boing: { skin: 0xb9784f, band: 0xf0442e, shirt: 0x7a4bb0, neck: 0.10, r: 0.18, hair: 0x1c1518, style: 'spikes' },
-  neck:  { skin: 0xe6cf8e, band: 0x14244a, shirt: 0xd23c5c, neck: 0.55, r: 0.17, hair: 0xe0e4ea, style: 'flat' },
+  bonk:  { skin: 0xe6cf8e, band: 0x14244a, shirt: 0xd23c5c, neck: 0.55, r: 0.17, hair: 0xe0e4ea, style: 'flat' },
 };
 
 function eyeball(r, iris = 0x23150f) {

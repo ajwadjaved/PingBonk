@@ -26,6 +26,13 @@ export const play = {
   bounce: (x, z) => { const v = z > 0 ? 0.3 : 0.17; tone(1250, 980, 0.045, v, 'sine', 0, side(x)); puff(2600, 2, 0.02, v * 0.7, 0.001, side(x)); },
   miss: () => { tone(250, 120, 0.25, 0.25, 'triangle'); },
   cheer: size => { for (let i = 0; i < 5; i++) puff(700 + i * 260, 1.2, 0.8 + size * 0.7, 0.05 + 0.05 * size, 0.12 + i * 0.02, (i - 2) * 0.3); for (let i = 0; i < 14 * size; i++) puff(1700 + Math.random() * 900, 1.5, 0.03, 0.13, 0.001, Math.random() * 1.4 - 0.7, 0.1 + Math.random() * (0.6 + size)); },
+  // Polite tennis applause: a handful of people, each clapping at their own pace.
+  clap: () => {
+    for (let who = 0; who < 7; who++) {
+      const pan = (who - 3) * 0.2, pitch = 1100 + Math.random() * 1100, gap = 0.17 + Math.random() * 0.07;
+      for (let i = 0; i < 7; i++) puff(pitch, 1.4, 0.035, 0.2 * (1 - i / 9), 0.001, pan, 0.08 + Math.random() * 0.06 + i * gap);
+    }
+  },
   aww: () => { for (let i = 0; i < 4; i++) tone(300 - i * 24, 190 - i * 14, 0.6, 0.035, 'sawtooth', i * 0.02, (i - 1.5) * 0.4); },
   tick: () => tone(900, 900, 0.04, 0.12),
   ready: () => { tone(660, 660, 0.08, 0.16); tone(990, 990, 0.14, 0.16, 'sine', 0.09); },

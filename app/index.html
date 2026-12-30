@@ -35,17 +35,18 @@
   <div>
     <h2 class="label">Play a match</h2>
     <div id="rivals">
-      <button data-rival="dot"><b>Dot</b><span>Gentle</span></button>
-      <button data-rival="boing"><b>Boing</b><span>Lively</span></button>
-      <button data-rival="neck"><b>The Neck</b><span>Quick</span></button>
+      <button data-pick="dot" data-rival="dot"><b>Dot</b><span>Gentle</span></button>
+      <button data-pick="boing" data-rival="boing"><b>Boing</b><span>Lively</span></button>
+      <button data-pick="bonk" data-rival="bonk"><b>The Bonk</b><span>Quick</span></button>
     </div>
   </div>
-  <div id="solo"><button id="practice">20-ball test</button><button id="multi">Multiball</button></div>
+  <div id="solo"><button data-pick="practice">Game</button><button data-pick="multi">Marathon</button></div>
+  <div><button id="start" class="big">Start</button></div>
   <details id="more"><summary>More options</summary>
     <div id="modes">
       <label>Shots<select id="shots"><option value="assisted">Assisted</option><option value="real">Real racket</option></select></label>
       <label>Rival tactics<select id="brain"><option value="classic">Classic</option><option value="tactician">Tactician</option><option value="spinner">Spinner</option><option value="learner">Learner</option></select></label>
-      <label>Twist<select id="twist"><option value="none">None</option><option value="shrink">Shrinking</option><option value="wind">Windy</option><option value="random">Randomiser</option></select></label>
+      <label>Randomise ???<input id="random" type="checkbox" role="switch"></label>
       <label id="gainbox">Head movement
         <span><input id="gain" type="range" min="0.6" max="1.8" step="0.1"><span class="ends"><i>Big</i><i>Tiny</i></span></span></label>
     </div>

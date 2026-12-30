@@ -5,7 +5,7 @@ export const YOU_Z = 1.62, OPP_Z = -1.62, BALL_R = 0.032, TABLE = { hx: 0.7625, 
 export const RIVALS = {
   dot:   { name: 'Dot',      speed: 0.62, reach: 0.17, react: 0.34, spread: 0.50, slow: 1.65, fast: 1.2, slip: 0.12 },
   boing: { name: 'Boing',    speed: 0.95, reach: 0.18, react: 0.25, spread: 0.72, slow: 1.4, fast: 0.92, slip: 0.08 },
-  neck:  { name: 'The Neck', speed: 1.4, reach: 0.20, react: 0.18, spread: 0.88, slow: 1.2, fast: 0.74, slip: 0.06 },
+  bonk:  { name: 'The Bonk', speed: 1.4, reach: 0.20, react: 0.18, spread: 0.88, slow: 1.2, fast: 0.74, slip: 0.06 },
 };
 
 // grip: how much of your swing a real racket passes on to the ball.
