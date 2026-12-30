@@ -30,6 +30,7 @@ export class Camera {
       this.worker.onerror = e => this.onState({ type: 'fail', message: e.message });
     }
     this.on = true;
+    this.onState({ type: 'loading' });      // allowed; the face tracker still has to load
     this.worker.postMessage({ type: 'start', readable }, [readable]);
   }
 

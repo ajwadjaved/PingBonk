@@ -14,7 +14,7 @@ Table tennis you play with your face. Point your nose at where the ball will lan
 - **Real racket shots:** swing sideways to curve, up for topspin, down for backspin
 - **Rival tactics:** one aims away from you, one spins, one learns where you miss
 - **Game,** 20 balls to compare head and eyes fairly, and **Marathon,** where the balls keep coming
-- **Randomise ???,** a switch for surprises such as a giant racket or a ghost ball
+- **Randomise ???,** a button for surprises such as a giant racket or a ghost ball
 - **Applause** from the crowd after every point
 - **Lean in** to smash
 

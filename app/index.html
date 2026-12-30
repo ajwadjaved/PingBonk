@@ -46,7 +46,7 @@
     <div id="modes">
       <label>Shots<select id="shots"><option value="assisted">Assisted</option><option value="real">Real racket</option></select></label>
       <label>Rival tactics<select id="brain"><option value="classic">Classic</option><option value="tactician">Tactician</option><option value="spinner">Spinner</option><option value="learner">Learner</option></select></label>
-      <label>Randomise ???<input id="random" type="checkbox" role="switch"></label>
+      <div class="row">Randomise<button id="random" type="button" aria-label="Randomise">???</button></div>
       <label id="gainbox">Head movement
         <span><input id="gain" type="range" min="0.6" max="1.8" step="0.1"><span class="ends"><i>Big</i><i>Tiny</i></span></span></label>
     </div>
@@ -57,6 +57,7 @@
 <section id="setup" class="screen" hidden>
   <div id="setupcard">
     <canvas id="bigface" width="440" height="380"></canvas>
+    <div id="spinner" aria-hidden="true"></div>
     <h2 id="setuphead"></h2>
     <p id="setuptext"></p>
     <div id="setupbtns"></div>

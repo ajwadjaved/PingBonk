@@ -30,6 +30,7 @@ const cam = new Camera(m => {
     onFace?.(m);
   }
 }, s => {
+  if (s.type === 'loading' && camReady) $('#setuptext').textContent = 'Loading face tracking. This can take a few seconds.';
   if (s.type === 'ready') camReady?.ok();
   if (s.type === 'fail') camReady?.no(new Error(s.message));
   if (s.type === 'lost' && game) pause();
@@ -38,6 +39,7 @@ let camReady = null;
 async function openCamera() {
   if (cam.on) return;
   card('Starting the camera', 'If your Mac asks, choose Allow. The picture is only used on this Mac and is never saved.');
+  $('#setup').classList.add('loading');
   await new Promise((ok, no) => { camReady = { ok, no }; cam.start().catch(no); });
   camReady = null;
 }
@@ -51,7 +53,7 @@ function blocked(e, again) {
 
 // ---------- Setup screens ----------
 function card(h, t, buttons = []) {
-  $('#title').hidden = true; $('#panel').hidden = true; $('#hud').hidden = true; $('#setup').hidden = false; $('#setup').classList.remove('dots');
+  $('#title').hidden = true; $('#panel').hidden = true; $('#hud').hidden = true; $('#setup').hidden = false; $('#setup').classList.remove('dots', 'loading');
   $('#setupcard').hidden = false; $('#target').hidden = $('#gaze').hidden = true;
   $('#setuphead').textContent = h; $('#setuptext').textContent = t;
   fillButtons($('#setupbtns'), buttons);
@@ -242,8 +244,9 @@ const ABOUT = {
 };
 function about() { $('#about').textContent = [keep.shots, keep.brain, keep.twist].map(k => ABOUT[k] || '').join(''); }
 for (const k of ['shots', 'brain']) { $('#' + k).value = keep[k]; $('#' + k).onchange = e => { keep[k] = e.target.value; save(); about(); bests(); e.target.blur(); }; }
-$('#random').checked = keep.twist === 'random';
-$('#random').onchange = e => { keep.twist = e.target.checked ? 'random' : 'none'; save(); about(); };
+const showRandom = () => $('#random').setAttribute('aria-pressed', keep.twist === 'random');
+$('#random').onclick = () => { wake(); play.tick(); keep.twist = keep.twist === 'random' ? 'none' : 'random'; save(); showRandom(); about(); };
+showRandom();
 about();
 // Picking only selects. Start begins the chosen one.
 function choose(p) {
